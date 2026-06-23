@@ -20,17 +20,14 @@ public:
 	{
 		setOpaque(true);
 
-#ifndef JUCE_DEMO_RUNNER
-		juce::RuntimePermissions::request(juce::RuntimePermissions::recordAudio,
-			[this](bool granted)
+		juce::RuntimePermissions::request(juce::RuntimePermissions::recordAudio, [this](bool granted)
 			{
 				int numInputChannels = granted ? 2 : 0;
 				audioDeviceManager.initialise(numInputChannels, 2, nullptr, true, {}, nullptr);
 			});
-#endif
 
-		audioSetupComp.reset(new juce::AudioDeviceSelectorComponent(audioDeviceManager,
-			0, 256, 0, 256, true, true, true, false));
+
+		audioSetupComp.reset(new juce::AudioDeviceSelectorComponent(audioDeviceManager, 1, 256, 0, 256, false, false, false, false));
 		addAndMakeVisible(audioSetupComp.get());
 
 		addAndMakeVisible(diagnosticsBox);
@@ -47,8 +44,8 @@ public:
 		dumpDeviceInfo();
 
 		setSize(500, 600);
-
 	}
+
 	~AudioGeraete()
 	{
 		audioDeviceManager.removeChangeListener(this);
@@ -56,7 +53,6 @@ public:
 
 	void paint(juce::Graphics& g) override
 	{
-		//g.fillAll(getUIColourIfAvailable(juce::LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
 		g.fillAll(juce::Colours::black);
 	}
 	void resized() override
@@ -99,13 +95,8 @@ public:
 	}
 
 private:
-	// if this PIP is running inside the demo runner, we'll use the shared device manager instead
-#ifndef JUCE_DEMO_RUNNER
-	juce::AudioDeviceManager audioDeviceManager;
-#else
-	AudioDeviceManager& audioDeviceManager{ getSharedAudioDeviceManager() };
-#endif
 
+	juce::AudioDeviceManager audioDeviceManager;
 	std::unique_ptr<juce::AudioDeviceSelectorComponent> audioSetupComp;
 	juce::TextEditor diagnosticsBox;
 
